@@ -1,0 +1,55 @@
+@host = http://localhost:5080
+@clientId = 00000000-0000-0000-0000-000000000000
+@reservationId = 00000000-0000-0000-0000-000000000000
+
+### Список клиентов: отсюда взять clientId
+GET {{host}}/api/v1/clients
+Accept: application/json
+
+### Список столиков
+GET {{host}}/api/v1/tables
+Accept: application/json
+
+### Свободные столики на 15.01.2027 18:00–20:00 для 2 гостей
+GET {{host}}/api/v1/tables/available?startTime=2027-01-15T18:00:00Z&endTime=2027-01-15T20:00:00Z&guestsCount=2
+Accept: application/json
+
+### Создать клиента
+POST {{host}}/api/v1/clients
+Content-Type: application/json
+
+{
+  "name": "Пётр Петров",
+  "phone": "+79007778899"
+}
+
+### Создать бронь (clientId подставить из первого запроса)
+POST {{host}}/api/v1/reservations
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "tableId": 1,
+  "startTime": "2027-01-15T18:00:00Z",
+  "endTime": "2027-01-15T20:00:00Z",
+  "guestsCount": 2
+}
+
+### Перенести бронь (reservationId подставить из ответа создания)
+POST {{host}}/api/v1/reservations/{{reservationId}}/transfer
+Content-Type: application/json
+
+{
+  "newTableId": 2,
+  "newStartTime": "2027-01-16T18:00:00Z",
+  "newEndTime": "2027-01-16T20:00:00Z",
+  "newGuestsCount": 2
+}
+
+### Отменить бронь
+POST {{host}}/api/v1/reservations/{{reservationId}}/cancel
+Accept: application/json
+
+### Проверить правило 15 минут вручную
+POST {{host}}/api/v1/reservations/expire-no-show
+Accept: application/json

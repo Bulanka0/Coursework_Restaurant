@@ -63,6 +63,7 @@
 | Domain | `Restaurant.Domain`, `Restaurant.ValueObjects`, `Restaurant.Domain.Services`, `Restaurant.Domain.Repositories.Abstractions` | Сущности, value objects, бизнес-правила и интерфейсы репозиториев |
 | Application | `Restaurant.Application.Models`, `Restaurant.Application.Services` | Сценарии использования, DTO и маппинг доменных сущностей в модели |
 | Infrastructure | `Restaurant.Infrastructure.EntityFramework` | EF Core, конфигурации, миграции и реализации репозиториев |
+| Presentation | `Presentation/Restaurant.WebHost` | ASP.NET Core Web API, Swagger, контроллеры, DI и seed |
 
 Application-слой не зависит от EF Core и Infrastructure: он работает через интерфейсы репозиториев и доменные сервисы. Маппинг сущностей в модели выполняется через AutoMapper (`ApplicationProfile`).
 
@@ -73,6 +74,35 @@ Application-слой не зависит от EF Core и Infrastructure: он р
 | `ClientApplicationService` | создание, получение, поиск по телефону, изменение и удаление клиента |
 | `TableApplicationService` | получение столиков и подбор доступных столиков на интервал с учётом мест и занятости |
 | `ReservationApplicationService` | создание, отмена, перенос брони и автоматическое аннулирование неявок через 15 минут |
+
+### Presentation
+
+- `ClientsController` — CRUD клиентов и поиск по телефону.
+- `TablesController` — список столиков и свободные столики на интервал.
+- `ReservationsController` — создание, отмена, перенос и запуск проверки неявок.
+- Swagger UI: `http://localhost:5080/swagger`.
+- При старте применяется миграция и добавляются тестовые клиенты и столики.
+- `NoShowBackgroundService` раз в минуту аннулирует брони, по которым клиент не пришёл.
+
+---
+
+## Запуск
+
+1. Создать базу данных PostgreSQL:
+
+```sql
+CREATE DATABASE restaurant_db;
+```
+
+2. Проверить строку подключения в `Presentation/Restaurant.WebHost/appsettings.json`.
+3. Назначить `Presentation/Restaurant.WebHost` запускаемым проектом.
+4. Запустить профиль `http`:
+
+```bash
+dotnet run --project Presentation/Restaurant.WebHost
+```
+
+5. Открыть Swagger: `http://localhost:5080/swagger`.
 
 ---
 
@@ -101,4 +131,9 @@ dotnet test Restaurant.Tests/Restaurant.Tests.csproj \
 - .NET 10
 - Entity Framework Core 9
 - PostgreSQL
-- Clean Architecture (Domain, ValueObjects, Domain.Services, Repositories.Abstractions, Infrastructure.EntityFramework)
+- ASP.NET Core Web API
+- Swagger (Swashbuckle)
+- AutoMapper
+- FluentValidation
+- xUnit + Moq
+- Clean Architecture (Domain, ValueObjects, Domain.Services, Repositories.Abstractions, Infrastructure.EntityFramework, Application, Presentation)
