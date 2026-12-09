@@ -91,7 +91,7 @@ Application-слой не зависит от EF Core и Infrastructure: он р
 1. Создать базу данных PostgreSQL:
 
 ```sql
-CREATE DATABASE restaurant_db;
+CREATE DATABASE restaurant_booking;
 ```
 
 2. Проверить строку подключения в `Presentation/Restaurant.WebHost/appsettings.json`.
